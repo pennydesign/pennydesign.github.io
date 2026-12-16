@@ -258,7 +258,93 @@ footer {
   }
 
 }
+/* ===== 03 / WORKS ===== */
 
+.work-block {
+  display: grid;
+  gap: 30px;
+}
+
+.work-title {
+  font-size: 28px;
+  font-weight: 400;
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.work-subtitle {
+  color: #a5cfc5;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.work-text {
+  color: #c8d6d6;
+  line-height: 2;
+  margin-bottom: 18px;
+}
+
+.work-info {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ffffff25;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.gallery-grid img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  background: #111;
+  transition: 0.4s;
+}
+
+.gallery-grid img:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+
+.video-wrapper {
+  margin-top: 35px;
+}
+
+.video-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  display: block;
+  background: #000;
+}
+
+.video-note {
+  color: #b8c9ca;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .work-info {
+    grid-template-columns: 100px 1fr;
+    gap: 12px;
+  }
+
+  .work-title {
+    font-size: 22px;
+  }
+}
 </style>
 </head>
 
@@ -275,6 +361,7 @@ footer {
   <nav>
     <a href="#profile">PROFILE</a>
     <a href="#research">RESEARCH</a>
+    <a href="#works">WORKS</a>
   </nav>
 
 </header>
@@ -407,7 +494,84 @@ footer {
     </div>
 
   </section>
+  <!-- ===== 03 / WORKS ===== -->
 
+  <section id="works" class="section-grid">
+
+    <div>
+      <div class="eyebrow">
+        03 / WORKS
+      </div>
+      <h2>作品</h2>
+    </div>
+
+    <div class="work-block">
+
+      <div>
+        <div class="work-subtitle">PROJECT 01 / 授業課題</div>
+
+        <h3 class="work-title">
+          JELLYFISH — AI Music Video
+        </h3>
+
+        <p class="work-text">
+          クラゲをモチーフにしたAIミュージックビデオ（MV）です。
+          授業課題として、AIツールを用いた映像表現と
+          コンセプトビジュアルの制作に取り組みました。
+        </p>
+
+        <div class="work-info">
+          <div class="label">TYPE</div>
+          <div>授業課題 / AI映像制作</div>
+        </div>
+
+        <div class="work-info">
+          <div class="label">TOOLS</div>
+          <div>Midjourney、LibTV</div>
+        </div>
+
+        <div class="work-info">
+          <div class="label">METHOD</div>
+          <div>
+            AIソフト（Midjourney、LibTV）を用いて、
+            MVのデザインと映像制作を行いました。
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="work-subtitle">CONCEPT VISUALS</div>
+
+        <div class="gallery-grid">
+          <img src="jellyfish01.png" alt="Jellyfish concept visual 01">
+          <img src="jellyfish02.png" alt="Jellyfish concept visual 02">
+          <img src="jellyfish03.png" alt="Jellyfish concept visual 03">
+          <img src="jellyfish04.png" alt="Jellyfish concept visual 04">
+        </div>
+      </div>
+
+      <div class="video-wrapper">
+        <div class="work-subtitle">FINAL VIDEO</div>
+
+        <iframe
+          class="video-frame"
+          src="https://www.youtube.com/embed/4XugI435O0Y"
+          title="JELLYFISH AI Music Video"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
+
+        <p class="video-note">
+          YouTube:
+          <a href="https://youtu.be/4XugI435O0Y" target="_blank" rel="noopener noreferrer">
+            https://youtu.be/4XugI435O0Y
+          </a>
+        </p>
+      </div>
+
+    </div>
+
+  </section>
 </main>
 
 
