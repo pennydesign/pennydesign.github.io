@@ -591,5 +591,611 @@ footer {
 
 </footer>
 
+<!-- ===== 微生物3D互动系统 START ===== -->
+
+<style>
+body {
+  isolation: isolate;
+}
+
+body::before {
+  z-index: -2;
+}
+
+#microbe-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+#microbe-layer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #microbe-layer {
+    display: none;
+  }
+}
+</style>
+
+<div id="microbe-layer" aria-hidden="true"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+
+import * as THREE from "three";
+
+import { GLTFLoader }
+from "three/addons/loaders/GLTFLoader.js";
+
+import { clone }
+from "three/addons/utils/SkeletonUtils.js";
+
+
+/* ===== 01 互动参数 ===== */
+
+const CONFIG = {
+
+  // 同时显示的微生物数量
+  count: 12,
+
+  // 悬浮速度
+  floatSpeed: 0.4,
+
+  // 鼠标感应范围
+  mouseRadius: 150,
+
+  // 鼠标排斥力度
+  repulsion: 0.6,
+
+  // 微生物最小尺寸（像素）
+  minSize: 55,
+
+  // 微生物最大尺寸（像素）
+  maxSize: 120,
+
+  // 自转速度
+  rotationSpeed: 0.25,
+
+  // 运动惯性
+  damping: 0.96
+
+};
+
+
+/* ===== 02 模型文件 ===== */
+
+const MODEL_FILES = [
+
+  "microbe01.glb",
+  "microbe02.glb",
+  "microbe03.glb",
+  "microbe04.glb"
+
+];
+
+
+async function initMicrobes() {
+
+  if (
+    window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+  ) return;
+
+
+  /* ===== 03 创建3D场景 ===== */
+
+  const container =
+    document.getElementById("microbe-layer");
+
+  const scene = new THREE.Scene();
+
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+
+
+  const camera = new THREE.OrthographicCamera(
+
+    -width / 2,
+     width / 2,
+     height / 2,
+    -height / 2,
+    0.1,
+    5000
+
+  );
+
+  camera.position.set(0, 0, 1500);
+
+
+  const renderer = new THREE.WebGLRenderer({
+
+    alpha: true,
+    antialias: true
+
+  });
+
+  renderer.setSize(width, height);
+
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 1.5)
+  );
+
+  renderer.setClearColor(0x000000, 0);
+
+  renderer.outputColorSpace =
+    THREE.SRGBColorSpace;
+
+  renderer.toneMapping =
+    THREE.ACESFilmicToneMapping;
+
+  renderer.toneMappingExposure = 1.2;
+
+  container.appendChild(renderer.domElement);
+
+
+  /* ===== 04 灯光设置 ===== */
+
+  const ambientLight =
+    new THREE.AmbientLight(0xffffff, 2);
+
+  scene.add(ambientLight);
+
+
+  const mainLight =
+    new THREE.DirectionalLight(0xd9f6ff, 3);
+
+  mainLight.position.set(200, 300, 500);
+
+  scene.add(mainLight);
+
+
+  const sideLight =
+    new THREE.DirectionalLight(0x81c5ba, 1.5);
+
+  sideLight.position.set(-300, -100, 200);
+
+  scene.add(sideLight);
+
+
+  /* ===== 05 鼠标位置 ===== */
+
+  const mouse = new THREE.Vector2(
+    -99999,
+    -99999
+  );
+
+  window.addEventListener(
+    "pointermove",
+    function(event) {
+
+      mouse.x = event.clientX - width / 2;
+
+      mouse.y = height / 2 - event.clientY;
+
+    },
+    { passive: true }
+  );
+
+
+  document.documentElement.addEventListener(
+    "pointerleave",
+    function() {
+
+      mouse.set(-99999, -99999);
+
+    }
+  );
+
+  window.addEventListener("blur", function() {
+
+    mouse.set(-99999, -99999);
+
+  });
+
+
+  /* ===== 06 加载GLB模型 ===== */
+
+  const loader = new GLTFLoader();
+
+  const templates = [];
+
+  const microbes = [];
+
+
+  async function loadModel(file) {
+
+    try {
+
+      const gltf = await loader.loadAsync(file);
+
+      const model = gltf.scene;
+
+      model.updateMatrixWorld(true);
+
+
+      // 自动计算模型尺寸及中心点
+
+      const bounds =
+        new THREE.Box3().setFromObject(model);
+
+      if (bounds.isEmpty()) return null;
+
+
+      const size =
+        bounds.getSize(new THREE.Vector3());
+
+      const center =
+        bounds.getCenter(new THREE.Vector3());
+
+      const maxDimension =
+        Math.max(size.x, size.y, size.z);
+
+      if (
+        !Number.isFinite(maxDimension) ||
+        maxDimension <= 0
+      ) return null;
+
+
+      // 将模型中心移动到原点
+
+      const centered = new THREE.Group();
+
+      centered.add(model);
+
+      centered.position.copy(center).negate();
+
+
+      // 统一模型基础尺寸
+
+      const normalized = new THREE.Group();
+
+      normalized.add(centered);
+
+      normalized.scale.setScalar(
+        1 / maxDimension
+      );
+
+      return normalized;
+
+    } catch (error) {
+
+      console.warn(
+        "微生物模型加载失败：",
+        file,
+        error
+      );
+
+      return null;
+
+    }
+
+  }
+
+
+  const results = await Promise.all(
+
+    MODEL_FILES.map(loadModel)
+
+  );
+
+
+  results.forEach(function(model) {
+
+    if (model) templates.push(model);
+
+  });
+
+
+  if (templates.length === 0) {
+
+    console.warn("没有成功加载的微生物模型");
+
+    renderer.dispose();
+    container.replaceChildren();
+
+    return;
+
+  }
+
+
+  /* ===== 07 创建12个微生物 ===== */
+
+  for (let i = 0; i < CONFIG.count; i++) {
+
+    const template =
+      templates[i % templates.length];
+
+    const object = clone(template);
+
+
+    // 每个微生物使用不同大小
+
+    const randomSize =
+      THREE.MathUtils.randFloat(
+        CONFIG.minSize,
+        CONFIG.maxSize
+      );
+
+    const group = new THREE.Group();
+
+    group.add(object);
+
+    group.scale.setScalar(randomSize);
+
+
+    // 随机生成初始位置
+
+    group.position.set(
+
+      THREE.MathUtils.randFloat(
+        -width / 2,
+         width / 2
+      ),
+
+      THREE.MathUtils.randFloat(
+        -height / 2,
+         height / 2
+      ),
+
+      THREE.MathUtils.randFloat(-100, 100)
+
+    );
+
+
+    // 随机初始旋转
+
+    group.rotation.set(
+
+      Math.random() * Math.PI * 2,
+      Math.random() * Math.PI * 2,
+      Math.random() * Math.PI * 2
+
+    );
+
+
+    scene.add(group);
+
+
+    microbes.push({
+
+      object: group,
+
+      velocity: new THREE.Vector2(0, 0),
+
+      phase: Math.random() * Math.PI * 2,
+
+      drift: THREE.MathUtils.randFloat(0.6, 1.4),
+
+      rotation: new THREE.Vector3(
+
+        THREE.MathUtils.randFloat(-1, 1),
+
+        THREE.MathUtils.randFloat(-1, 1),
+
+        THREE.MathUtils.randFloat(-1, 1)
+
+      )
+
+    });
+
+  }
+
+
+  /* ===== 08 动画及鼠标互动 ===== */
+
+  let previousTime = performance.now();
+
+  let elapsed = 0;
+
+
+  function animate(now) {
+
+    requestAnimationFrame(animate);
+
+    const dt = Math.min(
+      (now - previousTime) / 1000,
+      0.05
+    );
+
+    previousTime = now;
+
+    if (document.hidden) return;
+
+    elapsed += dt;
+
+    const step = dt * 60;
+
+
+    microbes.forEach(function(microbe) {
+
+      const obj = microbe.object;
+
+
+      // 自由漂浮
+
+      const floatX = Math.sin(
+        elapsed * 0.7 + microbe.phase
+      ) * CONFIG.floatSpeed * microbe.drift;
+
+      const floatY = Math.cos(
+        elapsed * 0.5 + microbe.phase
+      ) * CONFIG.floatSpeed * microbe.drift;
+
+
+      // 计算与鼠标之间的距离
+
+      const dx = obj.position.x - mouse.x;
+
+      const dy = obj.position.y - mouse.y;
+
+      const distance = Math.hypot(dx, dy);
+
+
+      // 鼠标靠近时产生排斥力
+
+      if (
+        distance < CONFIG.mouseRadius &&
+        distance > 0.001
+      ) {
+
+        const force =
+
+          (1 - distance / CONFIG.mouseRadius)
+
+          * CONFIG.repulsion;
+
+        microbe.velocity.x +=
+          (dx / distance) * force * step;
+
+        microbe.velocity.y +=
+          (dy / distance) * force * step;
+
+      }
+
+
+      // 惯性和阻尼
+
+      microbe.velocity.multiplyScalar(
+
+        Math.pow(CONFIG.damping, step)
+
+      );
+
+      microbe.velocity.clampLength(0, 12);
+
+
+      // 更新微生物位置
+
+      obj.position.x +=
+        (floatX + microbe.velocity.x) * step;
+
+      obj.position.y +=
+        (floatY + microbe.velocity.y) * step;
+
+
+      // XYZ三轴自转
+
+      obj.rotation.x +=
+
+        microbe.rotation.x
+
+        * CONFIG.rotationSpeed * dt;
+
+      obj.rotation.y +=
+
+        microbe.rotation.y
+
+        * CONFIG.rotationSpeed * dt;
+
+      obj.rotation.z +=
+
+        microbe.rotation.z
+
+        * CONFIG.rotationSpeed * dt;
+
+
+      // 超出屏幕后从另一侧出现
+
+      const margin = CONFIG.maxSize;
+
+      if (
+        obj.position.x > width / 2 + margin
+      ) {
+
+        obj.position.x = -width / 2 - margin;
+
+      }
+
+      if (
+        obj.position.x < -width / 2 - margin
+      ) {
+
+        obj.position.x = width / 2 + margin;
+
+      }
+
+      if (
+        obj.position.y > height / 2 + margin
+      ) {
+
+        obj.position.y = -height / 2 - margin;
+
+      }
+
+      if (
+        obj.position.y < -height / 2 - margin
+      ) {
+
+        obj.position.y = height / 2 + margin;
+
+      }
+
+    });
+
+
+    renderer.render(scene, camera);
+
+  }
+
+
+  /* ===== 09 窗口尺寸适配 ===== */
+
+  window.addEventListener("resize", function() {
+
+    width = window.innerWidth;
+
+    height = window.innerHeight;
+
+    camera.left = -width / 2;
+
+    camera.right = width / 2;
+
+    camera.top = height / 2;
+
+    camera.bottom = -height / 2;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height);
+
+  });
+
+
+  requestAnimationFrame(animate);
+
+}
+
+
+initMicrobes().catch(function(error) {
+
+  console.warn(
+    "微生物互动系统初始化失败：",
+    error
+  );
+
+});
+
+</script>
+
+<!-- ===== 微生物3D互动系统 END ===== -->
+
 </body>
 </html>
