@@ -1,8 +1,431 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
-<meta charset="utf-8">
-<title>Penny's Portfolio</title>
-<h1>はじめまして！</h1>
-<p>Pennyです。デザインやメディアアートを学んでいます。</p>
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>PENG JIAYI | Portfolio</title>
+
+<style>
+
+/* ===== 基础设置 ===== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: #eeeeee;
+  font-family: Helvetica, Arial,
+  "Hiragino Kaku Gothic ProN", sans-serif;
+  line-height: 1.8;
+  background-color: #05090b;
+}
+
+/* ===== 海面背景 ===== */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+
+  background:
+    linear-gradient(
+      rgba(0,0,0,0.25),
+      rgba(0,0,0,0.65)
+    ),
+    url("ocean.jpg") center center / cover no-repeat;
+}
+
+/* ===== 链接 ===== */
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+a:hover {
+  color: #a5cfc5;
+}
+
+/* ===== 网页整体宽度 ===== */
+
+header, main, footer {
+  width: 88%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* ===== 顶部导航 ===== */
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 0;
+  border-bottom: 1px solid #ffffff40;
+  gap: 20px;
+}
+
+.logo {
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+nav {
+  display: flex;
+  gap: 25px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+/* ===== 首页 ===== */
+
+.hero {
+  padding: 40px 0 65px;
+}
+
+.eyebrow {
+  color: #a5cfc5;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+/* ===== 首页海底图片 ===== */
+
+.hero-image {
+  width: 100%;
+  height: clamp(220px, 45vw, 520px);
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  margin-top: 25px;
+  margin-bottom: 20px;
+  transition: filter 0.6s;
+}
+
+.hero-image:hover {
+  filter: brightness(1.12);
+}
+
+/* ===== 姓名与副标题 ===== */
+
+h1 {
+  font-size: clamp(32px, 10vw, 130px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  margin: 20px 0 10px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: #b8c9ca;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* ===== 内容板块 ===== */
+
+section {
+  padding: 80px 0;
+  border-top: 1px solid #ffffff40;
+}
+
+.section-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 40px;
+}
+
+h2 {
+  font-size: 36px;
+  font-weight: 400;
+  margin: 10px 0;
+}
+
+/* ===== 个人介绍 ===== */
+
+.profile-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid #ffffff25;
+}
+
+.label {
+  color: #a5cfc5;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* ===== 研究介绍 ===== */
+
+.research-title {
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.6;
+  margin-top: 0;
+}
+
+.description {
+  color: #c8d6d6;
+  line-height: 2.2;
+}
+
+/* ===== 研究关键词 ===== */
+
+.tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.tags span {
+  border: 1px solid #a5cfc580;
+  color: #a5cfc5;
+  padding: 5px 12px;
+  font-size: 12px;
+  transition: 0.3s;
+}
+
+.tags span:hover {
+  background-color: #a5cfc525;
+}
+
+/* ===== 网页底部 ===== */
+
+footer {
+  border-top: 1px solid #ffffff40;
+  padding: 30px 0;
+  display: flex;
+  justify-content: space-between;
+  color: #aaaaaa;
+  font-size: 12px;
+}
+
+/* ===== 手机端适配 ===== */
+
+@media (max-width: 700px) {
+
+  .section-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .profile-row {
+    grid-template-columns: 100px 1fr;
+    gap: 12px;
+  }
+
+  h1 {
+    letter-spacing: -0.03em;
+  }
+
+  h2 {
+    font-size: 28px;
+  }
+
+  .research-title {
+    font-size: 22px;
+  }
+
+  nav {
+    gap: 12px;
+    font-size: 10px;
+  }
+
+  section {
+    padding: 50px 0;
+  }
+
+  .subtitle {
+    font-size: 12px;
+  }
+
+  .hero-image {
+    height: 240px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+
+<header>
+
+  <a class="logo" href="#">
+    PENG JIAYI.
+  </a>
+
+  <nav>
+    <a href="#profile">PROFILE</a>
+    <a href="#research">RESEARCH</a>
+  </nav>
+
+</header>
+
+<main>
+
+  <!-- ===== 首页 ===== -->
+
+  <div class="hero">
+
+    <div class="eyebrow">
+      PORTFOLIO / 2026
+    </div>
+
+    <img
+      class="hero-image"
+      src="underwater.jpg"
+      alt="海中のビジュアル"
+    >
+
+    <h1>PENG JIAYI.</h1>
+
+    <div class="subtitle">
+      Media Design / 3DCG / Interactive Art
+    </div>
+
+  </div>
+
+
+  <!-- ===== 01 / PROFILE ===== -->
+
+  <section id="profile" class="section-grid">
+
+    <div>
+
+      <div class="eyebrow">
+        01 / PROFILE
+      </div>
+
+      <h2>自己紹介</h2>
+
+    </div>
+
+    <div>
+
+      <div class="profile-row">
+        <div class="label">NAME / 名前</div>
+        <div>PENG JIAYI（Penny）</div>
+      </div>
+
+      <div class="profile-row">
+        <div class="label">NATIONALITY / 国籍</div>
+        <div>中国</div>
+      </div>
+
+      <div class="profile-row">
+        <div class="label">EDUCATION / 所属</div>
+        <div>デジタルハリウッド大学大学院</div>
+      </div>
+
+      <div class="profile-row">
+        <div class="label">GRADE / 学年</div>
+        <div>修士1年（M1）在学中</div>
+      </div>
+
+      <div class="profile-row">
+        <div class="label">FIELD / 制作分野</div>
+        <div>
+          メディアデザイン、3DCG、
+          インタラクティブアート など
+        </div>
+      </div>
+
+      <div class="profile-row">
+        <div class="label">TOOLS / 使用ツール</div>
+        <div>
+          TouchDesigner、Blender、Illustrator など
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ===== 02 / RESEARCH ===== -->
+
+  <section id="research" class="section-grid">
+
+    <div>
+
+      <div class="eyebrow">
+        02 / RESEARCH
+      </div>
+
+      <h2>研究テーマ</h2>
+
+    </div>
+
+    <div>
+
+      <h3 class="research-title">
+        水生生物の不可視な知覚の体験化と
+        視覚的魅力を両立する展示手法に関する研究
+      </h3>
+
+      <p class="description">
+        海洋に潜む生命の気配を、デジタル技術によって
+        再構成し、伝える表現を探っています。
+      </p>
+
+      <p class="description">
+        水の流れや光のゆらぎ、生物の気配といった
+        不可視の関係や感覚を可視化することで、
+        鑑賞者がそのなかに生命を見出す体験を
+        生み出したいと考えています。
+      </p>
+
+      <div class="tags">
+
+        <span>水生生物</span>
+        <span>微生物</span>
+        <span>不可視な知覚</span>
+        <span>体験型展示</span>
+        <span>視覚化</span>
+        <span>インタラクション</span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- ===== 网页底部 ===== -->
+
+<footer>
+
+  <div>© 2026 PENG JIAYI</div>
+
+  <a href="https://github.com/pennydesign"
+     target="_blank"
+     rel="noopener noreferrer">
+
+    GITHUB ↗
+
+  </a>
+
+</footer>
+
+</body>
 </html>
